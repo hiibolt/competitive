@@ -1,4 +1,4 @@
-use std::{char, collections::{HashMap, VecDeque}};
+use std::{char, collections::HashMap};
 
 fn distance_to(
     values: &HashMap<char, i32>,
@@ -26,7 +26,6 @@ fn calculate_distance (
 }
 fn main() {
     let input = include_str!("../input.txt");
-
     let values: HashMap<char, i32> = HashMap::from([
         ('r', 0),
         ('o', 1),
@@ -36,10 +35,8 @@ fn main() {
         ('v', 5)
     ]);
 
-    println!("Part 1: {}", calculate_distance(&values, input));
-    
-    let mut current = 'r';
-    let mut vals: VecDeque<(char, i32)> = {
+    let part_1 = calculate_distance(&values, input);
+    let part_2 = {
         let chs: HashMap<char, i32> = input.chars()
             .fold(HashMap::new(), |mut hm, ch| {
                 *(hm.entry(ch).or_insert(0)) += 1;
@@ -48,13 +45,11 @@ fn main() {
 
         "rvbgyo".chars()
             .flat_map(|ch| chs.get(&ch).map(|count| (ch, *count)))
-            .collect::<VecDeque<(char, i32)>>()
+            .fold((0, 'r'), |(total, current), (to, count)| {
+                (total + distance_to(&values, &current, &to) + count.saturating_sub(1) * 6, to)
+            })
+            .0
     };
-    let mut total = 0;
-    while let Some((to, count)) = vals.pop_front() {
-        total += distance_to(&values, &current, &to);
-        total += count.saturating_sub(1) * 6;
-        current = to;
-    }
-    println!("Part 2: {total}");
+
+    dbg!(part_1, part_2);
 }
