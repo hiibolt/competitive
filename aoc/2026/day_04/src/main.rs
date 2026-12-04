@@ -13,20 +13,16 @@ fn to_barcode(st: &str) -> Vec<Option<char>> {
 fn minimum_barcode_len(barcode: Vec<Option<char>>) -> usize {
     'pattern: for pattern_len in 1..=barcode.len() {
         let mut pattern: Vec<Option<char>> = barcode.iter().take(pattern_len).cloned().collect();
-
         for (ind, color) in barcode.iter().enumerate() {
             let relative_ind = ind % pattern_len;
             let relative_color = pattern[relative_ind];
-            if !equals(color, relative_color) {
-                continue 'pattern;
-            }
-            if relative_color == None {
-                pattern[relative_ind] = color.clone();
-            }
+
+            if !equals(color, relative_color) { continue 'pattern; }
+            if relative_color == None { pattern[relative_ind] = color.clone(); }
         }
         return pattern_len;
     }
-    panic!("no idea how we'd get here");
+    return 0; // the only way to get here is with a 0-len barcode
 }
 fn main() {
     let input = include_str!("../input.txt");
