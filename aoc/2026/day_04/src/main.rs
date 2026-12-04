@@ -24,7 +24,6 @@ fn minimum_barcode_len(barcode: Vec<Option<char>>) -> usize {
                 pattern[relative_ind] = color.clone();
             }
         }
-        println!("Final pattern: {:?} (pattern_len)", pattern.iter().map(|c| c.unwrap_or('?')).collect::<String>());
         return pattern_len;
     }
     panic!("no idea how we'd get here");
