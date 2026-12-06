@@ -2,7 +2,7 @@
 // It's fun to watch it fill in, which is why there's delay :3
 
 use std::collections::{HashMap, BTreeSet};
-const STEP_DELAY_MS: u64 = 75;
+const STEP_DELAY: u64 = 80;
 
 fn find_center(mut connections: HashMap<String, BTreeSet<String>>) -> String {
     while connections.len() != 1 {
@@ -58,6 +58,7 @@ fn get(grid: &Vec<Vec<Option<String>>>, i: i32, j: i32) -> Option<String> {
     grid.get(i as usize)?.get(j as usize)?.clone()
 }
 fn print_grid(grid: &Vec<Vec<Option<String>>>) {
+    clearscreen::clear().unwrap();
     for row in grid {
         for cell in row {
             print!("{:4} ", cell.clone().unwrap_or(String::new()));
@@ -123,11 +124,11 @@ fn main() {
                     grid[i][j] = Some(find.clone());
                     connections.remove(&find);
                     made_change = true;
+                    print_grid(&grid);
+                    std::thread::sleep(std::time::Duration::from_millis(STEP_DELAY / w as u64));
                 }
             }
         }
-        print_grid(&grid);
-        std::thread::sleep(std::time::Duration::from_millis(STEP_DELAY_MS));
 
         if w == width / 2 { break; }
 
@@ -146,7 +147,6 @@ fn main() {
         connections.remove(&found);
         
         print_grid(&grid);
-        std::thread::sleep(std::time::Duration::from_millis(STEP_DELAY_MS));
     }
     
     println!("\nPositions of important nodes:");
