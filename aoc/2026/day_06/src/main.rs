@@ -125,7 +125,7 @@ fn main() {
                     connections.remove(&find);
                     made_change = true;
                     print_grid(&grid);
-                    std::thread::sleep(std::time::Duration::from_millis(STEP_DELAY / ((w as f64).powf(1.25) as u64)));
+                    std::thread::sleep(std::time::Duration::from_millis(STEP_DELAY / ((w as f64).powf(1.75) as u64)));
                 }
             }
         }
