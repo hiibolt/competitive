@@ -1,5 +1,5 @@
 use regex::Regex;
-use std::{collections::HashSet, io::Write};
+use std::collections::HashSet;
 #[derive(Debug, Clone)]
 enum Clue {
     At { x: String, coordinates: (i32, i32) },
@@ -52,7 +52,6 @@ fn main() {
         }
     }
 
-    print!("Building coefficient matrix..."); std::io::stdout().flush().unwrap();
     let mut coefficients = vec!(vec!(0f64; locations.len()); clues.len());
     let mut results = vec!((0f64, 0f64); clues.len());
     let mut columns: Vec<String> = locations.clone().into_iter().collect();
@@ -94,15 +93,8 @@ fn main() {
             },
         }
     }
-    println!("done!");
-    debug_to(&mut coefficients, &mut results, &columns, "coeffs.txt");
-
-    print!("Beginning RREF..."); std::io::stdout().flush().unwrap();
     rref(&mut coefficients, &mut results, &mut columns);
-    debug_to(&mut coefficients, &mut results, &columns, "results.txt");
-    println!("done!");
 
-    println!("\nResults:");
     let solutions = ["SHOVEL", "X"];
     for solution in solutions {
         let solution_ind = columns.iter().position(|x| x == solution).unwrap();
@@ -162,15 +154,4 @@ fn mul_add(coeffs: &mut Vec<Vec<f64>>, results: &mut Vec<(f64, f64)>, target_i: 
         coeffs[target_i][i] = coeffs[target_i][i] + coeffs[to_add_i][i] * mul;
     }
     results[target_i] = (results[target_i].0 + results[to_add_i].0 * mul, results[target_i].1 + results[to_add_i].1 * mul);
-}
-fn debug_to(coeffs: &mut Vec<Vec<f64>>, results: &mut Vec<(f64, f64)>, columns: &Vec<String>, file: &str) {
-    let mut file = std::fs::File::create(file).unwrap();
-    let mut buffer = columns.iter().map(|st| format!("{st:2}")).collect::<Vec<String>>().join(" ") + "\n";
-    for i in 0..coeffs.len() {
-        for j in 0..coeffs[i].len() {
-            buffer.push_str(&format!("{:width$} ", if coeffs[i][j] == 0. { "".to_string() } else { coeffs[i][j].to_string() }, width=columns[j].len().max(2)));
-        }
-        buffer.push_str(&format!("{:?}\n", results[i]));
-    }
-    file.write(&buffer.into_bytes()).unwrap();
 }
